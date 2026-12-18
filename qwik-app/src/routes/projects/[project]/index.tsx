@@ -6,12 +6,26 @@ import { sanity, localizedString } from '~/lib/sanity';
 import { urlFor } from '~/lib/imageUrl';
 import { uiCopy, getLocaleFromPathname, localizePath } from '~/lib/i18n';
 import './project-page.css';
+import { demoImpact } from '~/lib/projectImpact';
+import { Impact } from '~/components/case/Impact';
 
 const QUERY = `
 *[_type=="project" && slug.current == $slug][0]{
   _id,
   "title": coalesce(select($locale != "ru" => titleI18n[$locale]), title, ${localizedString('titleI18n', undefined, 'slug.current')}),
   "slug": slug.current,
+  impact{
+    hidden, demo, photo,
+    "heading": coalesce(heading[$locale], heading.ru),
+    "author": coalesce(author[$locale], author.ru),
+    "role": coalesce(role[$locale], role.ru),
+    "quote": coalesce(quote[$locale], quote.ru),
+    "solutions": solutions[]{ "text": coalesce(@[$locale], @.ru) }[].text,
+    "metrics": metrics[]{
+      "value": coalesce(value[$locale], value.ru),
+      "label": coalesce(label[$locale], label.ru)
+    }
+  },
 
   hero{
     directions,
@@ -67,6 +81,7 @@ export const useProject = routeLoader$(async ({ params, status, url }) => {
 
     const doc = await sanity.fetch(QUERY, { slug, locale });
     if (!doc) status(404);
+    if (doc && !doc.impact) doc.impact = demoImpact(slug, locale);
     return withProjectDirections(translateLegacyProject(doc ?? null, locale), locale);
   } catch (error: any) {
     console.error('Sanity PROJECT fetch failed:', error?.message || error);
@@ -86,6 +101,8 @@ export default component$(() => {
   const internalPath = primaryUrl.match(/^https:\/\/(?:www\.)?godevca\.com(\/.*)?$/)?.[1];
   const primaryHref = internalPath ? localizePath(locale, internalPath) : primaryUrl;
   const mock = p.mockupBlock || {};
+  const firstShot = p.gallery?.findIndex((item: any) => item?.image) ?? -1;
+  const impact = p.impact && !p.impact.hidden ? <Impact data={p.impact} locale={locale} /> : null;
   const agency = mock.agency || {};
   const relatedProjects = Array.isArray(p.relatedProjects)
     ? p.relatedProjects.filter((item: any) => typeof item?.slug === 'string' && item.slug.length > 0)
@@ -234,11 +251,13 @@ export default component$(() => {
         </section>
       ) : null}
 
+      {mock.mockup || firstShot < 0 ? impact : null}
       {/* GALLERY */}
       {p.gallery?.length ? (
         <section class="case-gallery">
           {p.gallery.map((item: any, i: number) => (
-            <div class="case-shot" key={i}>
+            <div key={i}>
+              <div class="case-shot">
               {item?.image ? (
                 <img
                   src={urlFor(item.image).width(2400).auto('format').url()}
@@ -247,6 +266,8 @@ export default component$(() => {
                   decoding="async"
                 />
               ) : null}
+              </div>
+              {!mock.mockup && i === firstShot ? impact : null}
             </div>
           ))}
         </section>

@@ -33,6 +33,7 @@ export default defineType({
     { name: 'meta', title: 'Meta' },
     { name: 'hero', title: 'Hero' },
     { name: 'mock', title: 'Mockup' },
+    { name: 'impact', title: 'Результаты' },
     { name: 'gallery', title: 'Gallery' },
     { name: 'related', title: 'Related' },
   ],
@@ -212,6 +213,30 @@ export default defineType({
             savedField('note', 'Agency note'),
             localeStringField('noteI18n', 'Agency note'),
           ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'impact', title: 'После первого изображения', type: 'object', group: 'impact',
+      fields: [
+        defineField({name: 'hidden', title: 'Скрыть блок', type: 'boolean'}),
+        defineField({name: 'demo', title: 'Отметить свои данные как пример', type: 'boolean'}),
+        localeStringField('heading', 'Заголовок'),
+        localeStringField('author', 'Имя автора'),
+        localeStringField('role', 'Должность или роль'),
+        defineField({name: 'photo', title: 'Фото автора', type: 'image', options: {hotspot: true}}),
+        localeTextField('quote', 'Отзыв'),
+        defineField({
+          name: 'solutions', title: 'Что решает проект', type: 'array',
+          of: [defineArrayMember({type: 'localeString'})],
+        }),
+        defineField({
+          name: 'metrics', title: 'Метрики', type: 'array',
+          of: [defineArrayMember({
+            type: 'object', name: 'impactMetric',
+            fields: [localeStringField('value', 'Значение'), localeStringField('label', 'Описание')],
+            preview: {select: {title: 'value.ru', subtitle: 'label.ru'}},
+          })],
         }),
       ],
     }),
