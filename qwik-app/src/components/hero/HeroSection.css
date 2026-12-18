@@ -177,7 +177,7 @@
   .hero {
     min-height: 100vh;
     min-height: 100svh;
-    padding: calc(96px + var(--safe-top)) 0 64px;
+    padding: calc(144px + var(--safe-top)) 0 32px;
     height: auto;
   }
 
