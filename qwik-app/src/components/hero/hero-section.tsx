@@ -9,7 +9,7 @@ export default component$(() => {
   const locale = getLocaleFromPathname(loc.url.pathname);
   const copy = {
     ru: {
-      lines: ['Сайты,', 'которые двигают бизнес'],
+      lines: ['Создаю сайты', 'для бизнеса'],
       role: 'web-designer & frontend developer',
       description:
         'Адаптивные лендинги с маркетинговой структурой на Qwik, полностью готовые к индексации в Google.',
