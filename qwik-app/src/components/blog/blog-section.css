@@ -20,13 +20,6 @@
   line-height: var(--lh-title);
 }
 
-.blog__text p {
-  font-size: var(--text-lg);
-  line-height: var(--lh-copy);
-  margin-top: var(--space-3);
-  max-width: 38rem;
-}
-
 .blog__filter {
   grid-column: 1 / 2;
   border-radius: 25px;
@@ -65,7 +58,7 @@
   z-index: 0;
   transform-origin: center;
   transition:
-    transform 0.45s cubic-bezier(0.22, 0.75, 0.25, 1.15),
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     height 0.25s ease;
 }
 
@@ -86,10 +79,15 @@
   transform: translateY(156px);
 }
 
+.blog__tabs--ai::before {
+  transform: translateY(208px);
+}
+
 /* Можно добавить лёгкий эффект "растягивания" при переходе на нижние табы */
 .blog__tabs--react::before,
 .blog__tabs--qwik::before,
-.blog__tabs--3d::before {
+.blog__tabs--3d::before,
+.blog__tabs--ai::before {
   height: 48px;
 }
 
@@ -106,15 +104,6 @@
 /* Активный только утолщает шрифт (фон теперь не нужен) */
 .blog__filter ul li.active {
   font-weight: 700;
-}
-
-.blog__filter-description {
-  position: relative;
-  z-index: 1;
-  margin: 8px 0 20px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.92);
 }
 
 /* Кнопка снизу */

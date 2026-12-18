@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "chrome-devtools": {
+      "command": "/Users/godevca/Documents/GitHub/Fullstack-by-goDevca/.tools/node/bin/node",
+      "args": [
+        "/Users/godevca/Documents/GitHub/Fullstack-by-goDevca/.tools/npm-global/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
+      ],
+      "env": {
+        "OPENSSL_CONF": "/dev/null"
+      }
+    }
+  }
+}

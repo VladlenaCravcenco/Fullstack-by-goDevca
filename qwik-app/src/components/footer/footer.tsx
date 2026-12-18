@@ -55,9 +55,9 @@ export default component$(() => {
                     <div class="footer__cta">
                         <div class="footer__kicker">{copy.kicker}</div>
 
-                        <h1 class="footer__title">
+                        <h2 class="footer__title">
                             {copy.title}
-                        </h1>
+                        </h2>
 
                         <h3 class="footer__text">
                             {copy.text}

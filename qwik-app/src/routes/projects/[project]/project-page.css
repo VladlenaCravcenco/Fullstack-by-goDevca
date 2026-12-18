@@ -47,7 +47,7 @@
 /* typography */
 .case-title {
   font-size: clamp(2.75rem, 5vw, 4.5rem);
-  line-height: 1.02;
+  line-height: 1.10;
   letter-spacing: -0.035em;
   margin: 0 0 var(--space-3);
   font-weight: 800;

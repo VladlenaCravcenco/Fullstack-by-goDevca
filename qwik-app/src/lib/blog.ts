@@ -1,6 +1,6 @@
 import type { Locale } from '~/lib/i18n';
 
-export const blogCategories = ['react', 'qwik', 'design', '3d'] as const;
+export const blogCategories = ['react', 'qwik', 'design', '3d', 'ai'] as const;
 
 export type BlogCategory = (typeof blogCategories)[number];
 
@@ -64,6 +64,10 @@ export const blogCategoryCopy: Record<
       label: '3D',
       description: 'Blender, CGI и приемы, которые усиливают digital-подачу продукта.',
     },
+    ai: {
+      label: 'ИИ',
+      description: 'ИИ-инструменты для дизайна, разработки и контента.',
+    },
   },
   ro: {
     react: {
@@ -82,6 +86,10 @@ export const blogCategoryCopy: Record<
       label: '3D',
       description: 'Blender, CGI si prezentari vizuale care cresc perceptia de valoare.',
     },
+    ai: {
+      label: 'AI',
+      description: 'Instrumente AI pentru design, dezvoltare și conținut.',
+    },
   },
   en: {
     react: {
@@ -99,6 +107,10 @@ export const blogCategoryCopy: Record<
     '3d': {
       label: '3D',
       description: 'Blender, CGI, and visual techniques that elevate digital presentation.',
+    },
+    ai: {
+      label: 'AI',
+      description: 'AI tools for design, development, and content.',
     },
   },
 };
@@ -120,9 +132,8 @@ export const blogPageCopy: Record<
   }
 > = {
   ru: {
-    title: 'Блог о React, Qwik, дизайне и 3D',
-    description:
-      'Пишу для клиентов и команд о решениях, которые помогают запускать сайты быстрее, выглядеть сильнее и не терять деньги на хаосе в продукте.',
+    title: 'Блог',
+    description: 'React, Qwik, дизайн, 3D и ИИ.',
     all: 'Все статьи',
     featured: 'Рекомендовано',
     empty: 'В этой теме пока нет публикаций.',
@@ -134,9 +145,8 @@ export const blogPageCopy: Record<
     back: 'Все статьи',
   },
   ro: {
-    title: 'Blog despre React, Qwik, design si 3D',
-    description:
-      'Scriu pentru clienti si echipe despre decizii care accelereaza lansarea, imbunatatesc prezentarea si reduc haosul din produs.',
+    title: 'Blog',
+    description: 'React, Qwik, design, 3D și AI.',
     all: 'Toate articolele',
     featured: 'Recomandat',
     empty: 'In aceasta categorie nu exista inca articole.',
@@ -148,9 +158,8 @@ export const blogPageCopy: Record<
     back: 'Toate articolele',
   },
   en: {
-    title: 'Blog about React, Qwik, design, and 3D',
-    description:
-      'I write for clients and teams about decisions that speed up launch, improve presentation, and reduce product chaos.',
+    title: 'Blog',
+    description: 'React, Qwik, design, 3D, and AI.',
     all: 'All posts',
     featured: 'Featured',
     empty: 'There are no posts in this category yet.',

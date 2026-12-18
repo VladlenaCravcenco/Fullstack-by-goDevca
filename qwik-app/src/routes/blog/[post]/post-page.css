@@ -27,7 +27,7 @@
 .post-page__hero h1 {
   font-size: clamp(38px, 6vw, 88px);
   max-width: 100%;
-  line-height: 1.08;
+  line-height: 1.16;
   letter-spacing: -0.025em;
   text-wrap: balance;
   overflow-wrap: break-word;

@@ -105,6 +105,7 @@ export default defineType({
         qwik: 'Qwik',
         design: 'Design',
         '3d': '3D',
+        ai: 'AI',
       }
 
       return {

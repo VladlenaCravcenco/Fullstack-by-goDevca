@@ -131,7 +131,7 @@
   font-style: normal;
   font-weight: 700;
   font-size: 64px;
-  line-height: 0.83;
+  line-height: 0.89;
   text-align: left;
   color: #000;
 
@@ -176,7 +176,7 @@
   font-family: "Soyuz Grotesk", var(--font-main, "Onest", sans-serif);
   font-weight: 700;
   font-size: 24px;
-  line-height: 1.05;
+  line-height: 1.13;
   letter-spacing: -0.02em;
   color: #000;
 
@@ -262,7 +262,7 @@
 
   .brief_container h1 {
     font-size: clamp(2.5rem, 11vw, 3.5rem);
-    line-height: 0.96;
+    line-height: 1.03;
   }
 
   .brief_nav {

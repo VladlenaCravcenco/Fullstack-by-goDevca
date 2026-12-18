@@ -3,6 +3,7 @@ import { translateLegacyProject } from '~/lib/projectTranslations';
 // src/routes/index.tsx
 import { component$ } from "@builder.io/qwik";
 import { routeLoader$ } from "@builder.io/qwik-city";
+import type { DocumentHead } from "@builder.io/qwik-city";
 import {
   sanity,
   localizedString,
@@ -89,6 +90,32 @@ export const useHomeBlogPosts = routeLoader$<BlogListItem[]>(async (ctx) => {
     return getSeededBlogPosts(getLocaleFromPathname(ctx.url.pathname));
   }
 });
+
+export const head: DocumentHead = ({ url }) => {
+  const locale = getLocaleFromPathname(url.pathname);
+  const seoCopy = {
+    ru: {
+      title: "Cravcenco Vladlena — веб-дизайн и разработка сайтов",
+      description:
+        "Проектирую и разрабатываю адаптивные сайты: дизайн в Figma, frontend, CMS Sanity и SEO. Посмотрите работы и обсудите свой проект.",
+    },
+    ro: {
+      title: "Cravcenco Vladlena — web design și dezvoltare web",
+      description:
+        "Proiectez și dezvolt site-uri responsive: design în Figma, frontend, CMS Sanity și SEO. Descoperă proiectele și discută despre site-ul tău.",
+    },
+    en: {
+      title: "Cravcenco Vladlena — web design and frontend development",
+      description:
+        "I design and build responsive websites, from Figma and frontend development to Sanity CMS and SEO. Explore my work or discuss a project.",
+    },
+  }[locale];
+
+  return {
+    title: seoCopy.title,
+    meta: [{ name: "description", content: seoCopy.description }],
+  };
+};
 
 export default component$(() => {
   const projects = useHomeProjects().value;

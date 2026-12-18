@@ -13,21 +13,24 @@ export default component$(() => {
       role: 'web-designer & frontend developer',
       description:
         'Адаптивные лендинги с маркетинговой структурой на Qwik, полностью готовые к индексации в Google.',
-      cta: 'Посмотреть кейсы',
+      cta: 'Обсудить проект',
+      projectsCta: 'Посмотреть кейсы',
     },
     ro: {
       lines: ['Site-uri', 'care misca businessul'],
       role: 'web designer & frontend developer',
       description:
         'Landing page-uri adaptive cu structura de marketing pe Qwik, complet pregatite pentru indexare in Google.',
-      cta: 'Vezi proiectele',
+      cta: 'Discută proiectul',
+      projectsCta: 'Vezi proiectele',
     },
     en: {
       lines: ['Websites', 'that move business forward'],
       role: 'web designer & frontend developer',
       description:
         'Responsive landing pages with a marketing-first structure on Qwik, fully prepared for Google indexing.',
-      cta: 'View case studies',
+      cta: 'Discuss your project',
+      projectsCta: 'View case studies',
     },
   }[locale];
 
@@ -53,17 +56,23 @@ export default component$(() => {
               </span>
             </h1>
             <h2>Cravcenco Vladlena</h2>
-            <h4>{copy.role}</h4>
+            <h3>{copy.role}</h3>
             <p>{copy.description}</p>
 
             <div class="hero__buttons">
               <GlassEffect class="btn btn--primary">
                 <Link
-                  href={localizePath(locale, '/projects')}
+                  href={localizePath(locale, '/brief')}
                 >
                   {copy.cta}
                 </Link>
               </GlassEffect>
+              <Link
+                class="btn btn--secondary"
+                href={localizePath(locale, '/projects')}
+              >
+                {copy.projectsCta}
+              </Link>
             </div>
           </div>
         </div>

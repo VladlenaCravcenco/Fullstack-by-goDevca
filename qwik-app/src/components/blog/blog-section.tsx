@@ -25,22 +25,16 @@ export default component$<BlogSectionProps>(({ posts }) => {
   const items = posts?.length ? posts : getSeededBlogPosts(locale);
   const copy = {
     ru: {
-      title: "Полезный блог для клиентов",
-      description:
-        "Объясняю без воды, как React, Qwik, дизайн и 3D влияют на скорость запуска, конверсию и восприятие продукта.",
-      cta: "Перейти к постам",
+      title: "Блог",
+      cta: "К статьям",
     },
     ro: {
-      title: "Blog util pentru clienti",
-      description:
-        "Explic clar cum React, Qwik, designul si 3D influenteaza viteza lansarii, conversia si perceptia produsului.",
-      cta: "Vezi toate postarile",
+      title: "Blog",
+      cta: "Vezi articole",
     },
     en: {
-      title: "Useful blog for clients",
-      description:
-        "I break down how React, Qwik, design, and 3D affect launch speed, conversion, and overall product perception.",
-      cta: "Go to posts",
+      title: "Blog",
+      cta: "Read articles",
     },
   }[locale];
   const pageCopy = blogPageCopy[locale];
@@ -51,7 +45,6 @@ export default component$<BlogSectionProps>(({ posts }) => {
       <div class="blog__grid container">
         <div class="blog__text">
           <h2>{copy.title}</h2>
-          <p>{copy.description}</p>
         </div>
 
         <div
@@ -74,10 +67,6 @@ export default component$<BlogSectionProps>(({ posts }) => {
               </li>
             ))}
           </ul>
-
-          <p class="blog__filter-description">
-            {categories[selectedTag.value].description}
-          </p>
 
           <GlassEffect class="blog__all-posts-btn">
             <a

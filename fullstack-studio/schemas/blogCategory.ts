@@ -5,6 +5,7 @@ export const blogCategoryOptions = [
   {title: 'Qwik', value: 'qwik'},
   {title: 'Design', value: 'design'},
   {title: '3D', value: '3d'},
+  {title: 'AI', value: 'ai'},
 ] as const
 
 export default defineType({

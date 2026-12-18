@@ -135,8 +135,26 @@
 }
 
 .btn--secondary {
-  border-radius: 20px;
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+}
+
+.btn--secondary:hover {
+  border-color: rgba(0, 0, 0, 0.48);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.btn--secondary:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 3px;
 }
 
 .hero__right {
@@ -204,7 +222,7 @@
     margin-bottom: var(--space-3);
   }
 
-  .hero__left h4 {
+  .hero__left h3 {
     font-family: var(--font-main);
     font-size: var(--text-lg);
     line-height: var(--lh-title);

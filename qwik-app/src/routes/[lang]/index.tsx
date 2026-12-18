@@ -1,1 +1,1 @@
-export { default, useHomeProjects, useHomeBlogPosts } from '../index';
+export { default, head, useHomeProjects, useHomeBlogPosts } from '../index';
