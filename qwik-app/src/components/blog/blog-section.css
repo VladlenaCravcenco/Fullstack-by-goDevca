@@ -1,5 +1,5 @@
 .blog {
-  padding: var(--space-9) 0;
+  padding: clamp(7rem, 10vw, 9rem) 0;
   position: relative;
 }
 

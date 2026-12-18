@@ -1,6 +1,6 @@
 /* ===== SECTION ===== */
 .projects {
-  padding: var(--space-9) 0;
+  padding: clamp(7rem, 10vw, 9rem) 0;
   position: relative;
 }
 
@@ -55,7 +55,7 @@
 
 @media (max-width: 680px) {
   .projects {
-    padding: var(--space-8) 0;
+    padding: 5.5rem 0;
   }
   .projects__title {
     font-size: clamp(2rem, 8vw, 2.5rem);

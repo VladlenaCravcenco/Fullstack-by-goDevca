@@ -55,7 +55,6 @@ export default component$(() => {
                 {copy.lines[1]}
               </span>
             </h1>
-            <h2>Cravcenco Vladlena</h2>
             <h3>{copy.role}</h3>
             <p>{copy.description}</p>
 

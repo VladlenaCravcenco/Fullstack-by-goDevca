@@ -1,5 +1,5 @@
 .services {
-
+  padding: clamp(7rem, 10vw, 9rem) 0;
   border-radius: 60px 60px 0 0 ;
 position: relative;
 z-index: 1;

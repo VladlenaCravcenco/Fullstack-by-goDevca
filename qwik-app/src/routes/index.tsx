@@ -15,7 +15,6 @@ import { getSeededBlogPosts } from "~/lib/blogSeed";
 
 import HeroSection from "~/components/hero/hero-section";
 import ServicesSection from "~/components/services/services-section";
-import StepsSection from "~/components/steps/steps-section";
 import ProjectsSection from "~/components/projects/projects-section";
 import AboutSection from "~/components/about/about-section";
 import BlogSection from "~/components/blog/blog-section";
@@ -125,7 +124,6 @@ export default component$(() => {
     <>
       <HeroSection />
       <ServicesSection />
-      <StepsSection />
       <ProjectsSection projects={projects} />
       <AboutSection />
       <BlogSection posts={blogPosts} />

@@ -1,5 +1,5 @@
 .about-me {
-  padding: 100px 0;
+  padding: clamp(7rem, 10vw, 9rem) 0;
   position: relative;
 }
 
