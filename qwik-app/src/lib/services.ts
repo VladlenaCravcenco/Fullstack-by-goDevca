@@ -28,7 +28,10 @@ export const services: Service[] = [
   {
     slug: 'website-turnkey',
     works: ['growup-agency', 'verbatranslations', 'intra-assets', 'landing-sale-or-parfume-oil'],
-    prices: [],
+    prices: [
+      { from: 400, label: { ru: 'Лендинг', ro: 'Landing page', en: 'Landing page' } },
+      { from: 1000, label: { ru: 'Сайт компании', ro: 'Site de companie', en: 'Company website' } },
+    ],
     text: {
       ru: {
         name: 'Сайт под ключ',
@@ -125,7 +128,9 @@ export const services: Service[] = [
   {
     slug: 'figma-to-code',
     works: ['sporto-or-b2b-wholesale', 'mornin-digital', 'dreamboard', 'mentor-or-staff-onboarding-app'],
-    prices: [],
+    prices: [
+      { from: 200, label: { ru: 'Разработка по макету', ro: 'Dezvoltare după machetă', en: 'Development from a design' } },
+    ],
     text: {
       ru: {
         name: 'Разработка по макету',
@@ -222,7 +227,10 @@ export const services: Service[] = [
   {
     slug: 'logo-and-brand-book',
     works: ['lash-store-brandbook', 'equilibrium-brandbook'],
-    prices: [],
+    prices: [
+      { from: 50, label: { ru: 'Логотип', ro: 'Logo', en: 'Logo' } },
+      { from: 250, label: { ru: 'Логотип с брендбуком', ro: 'Logo cu brandbook', en: 'Logo with a brand book' } },
+    ],
     text: {
       ru: {
         name: 'Логотип и брендбук',
@@ -319,7 +327,10 @@ export const services: Service[] = [
   {
     slug: 'ads-and-3d',
     works: ['dream-valley-golf-club-3d-teaser', 'your-effect-glia-accelerator', 'icenter-retail-visual-system', 'gamarjoba-event-banners', 'yoga-studio-flyers', 'lash-store-beautyexpo-pavilion'],
-    prices: [],
+    prices: [
+      { from: 15, label: { ru: 'Баннер или флаер', ro: 'Banner sau flyer', en: 'Banner or flyer' } },
+      { from: 350, label: { ru: '3D-ролик', ro: 'Clip 3D', en: '3D video' } },
+    ],
     text: {
       ru: {
         name: 'Реклама и 3D',
