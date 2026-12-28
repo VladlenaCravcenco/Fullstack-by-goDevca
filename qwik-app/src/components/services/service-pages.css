@@ -39,6 +39,12 @@
 .sv-service:hover { transform: translateY(-3px); }
 .sv-service__foot { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: auto; padding-top: var(--space-5); font-size: var(--text-sm); font-weight: 500; }
 
+/* Five services: a row of three and a row of two, without a lonely card. */
+@media (min-width: 981px) {
+  .sv-services:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sv-services:has(> :nth-child(5):last-child) > li { grid-column: span 2; }
+  .sv-services:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+}
 @media (max-width: 980px) {
   .sv-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .sv-grid, .sv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
