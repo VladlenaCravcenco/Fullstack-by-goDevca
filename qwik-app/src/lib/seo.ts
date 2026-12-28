@@ -1,4 +1,5 @@
 import { defaultLocale, locales, localizePath, stripLocalePrefix, type Locale } from './i18n';
+import { servicesCopy, type Service } from './services';
 
 export const SITE_ORIGIN = 'https://www.godevca.com';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/og-cover.jpg`;
@@ -66,6 +67,40 @@ export function homeJsonLd(locale: Locale, description: string): string {
           'https://github.com/VladlenaCravcenco',
           'https://www.upwork.com/freelancers/~011348261026e68780',
         ],
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+}
+
+export function serviceJsonLd(locale: Locale, service: Service): string {
+  const text = service.text[locale];
+  const copy = servicesCopy[locale];
+  const url = pageUrl(locale, `/services/${service.slug}/`);
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        url,
+        name: text.title,
+        serviceType: text.name,
+        description: text.description,
+        provider: { '@type': 'Person', '@id': `${SITE_ORIGIN}/#person`, name: 'Vladlena Cravcenco', url: `${SITE_ORIGIN}/` },
+        areaServed: locale === 'en' ? { '@type': 'Place', name: 'Europe' } : { '@type': 'Country', name: 'Moldova' },
+        ...(service.prices.length && {
+          offers: service.prices.map((price) => ({
+            '@type': 'Offer',
+            name: price.label[locale],
+            priceSpecification: { '@type': 'PriceSpecification', minPrice: price.from, priceCurrency: 'EUR' },
+          })),
+        }),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [[copy.home, '/'], [copy.title, '/services/'], [text.name, `/services/${service.slug}/`]].map(([name, path], i) => ({
+          '@type': 'ListItem', position: i + 1, name, item: pageUrl(locale, path),
+        })),
       },
     ],
   }).replace(/</g, '\\u003c');

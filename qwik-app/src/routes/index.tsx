@@ -39,17 +39,17 @@ export const head: DocumentHead = ({ url }) => {
     ru: {
       title: "Cravcenco Vladlena — веб-дизайн и разработка сайтов",
       description:
-        "Проектирую и разрабатываю адаптивные сайты: дизайн в Figma, frontend, CMS Sanity и SEO. Посмотрите работы и обсудите свой проект.",
+        "Проектирую и разрабатываю адаптивные сайты: дизайн в Figma, frontend, админка и SEO. Посмотрите работы и обсудите свой проект.",
     },
     ro: {
       title: "Cravcenco Vladlena — web design și dezvoltare web",
       description:
-        "Proiectez și dezvolt site-uri responsive: design în Figma, frontend, CMS Sanity și SEO. Descoperă proiectele și discută despre site-ul tău.",
+        "Proiectez și dezvolt site-uri responsive: design în Figma, frontend, panou de administrare și SEO. Descoperă proiectele și discută despre site-ul tău.",
     },
     en: {
       title: "Cravcenco Vladlena — web design and frontend development",
       description:
-        "I design and build responsive websites, from Figma and frontend development to Sanity CMS and SEO. Explore my work or discuss a project.",
+        "I design and build responsive websites, from Figma and frontend development to an admin panel and SEO. Explore my work or discuss a project.",
     },
   }[locale];
 

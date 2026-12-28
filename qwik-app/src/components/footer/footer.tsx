@@ -228,7 +228,7 @@ export default component$(() => {
                                     <h3 class="glass-card__title">{copy.nav}</h3>
 
                                     <nav class="glass-card__nav">
-                                        <a href={localizePath(locale, '/#services')}>{copy.services}</a>
+                                        <a href={localizePath(locale, '/services/')}>{copy.services}</a>
                                         <a href={localizePath(locale, '/projects')}>{copy.projects}</a>
                                         <a href={localizePath(locale, '/blog')}>{copy.blog}</a>
                                     </nav>

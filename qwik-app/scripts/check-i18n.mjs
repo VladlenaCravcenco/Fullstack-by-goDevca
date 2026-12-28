@@ -19,6 +19,14 @@ function load(relativePath) {
 const { locales, getLocaleFromPathname, localizePath, switchLocalePath } = load('src/lib/i18n.ts');
 const { seededBlogPosts, getSeededBlogPosts } = load('src/lib/blogSeed.ts');
 const { translateLegacyProject } = load('src/lib/projectTranslations.ts');
+const { services } = load('src/lib/services.ts');
+for (const { slug, text } of services) {
+  for (const locale of locales) {
+    for (const field of ['fit', 'includes', 'steps', 'faq']) assert.equal(text[locale][field].length, text.ru[field].length, `${locale}: ${slug}.${field}`);
+    assert.ok(text[locale].seoTitle.length <= 62 && text[locale].description.length <= 165, `${locale}: ${slug} search texts are too long`);
+    if (locale !== 'ru') assert.doesNotMatch(JSON.stringify(text[locale]), /[А-Яа-яЁё]/u);
+  }
+}
 for (const locale of locales) {
   const posts = getSeededBlogPosts(locale);
   assert.equal(posts.length, seededBlogPosts.length);

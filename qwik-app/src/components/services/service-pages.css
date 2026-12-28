@@ -1,0 +1,51 @@
+.sv { max-width: 1240px; margin: 0 auto; padding: 180px var(--container-gutter) 120px; }
+.sv ul, .sv ol, .sv-services { padding: 0; margin: 0; }
+.sv section { margin-top: var(--space-9); }
+.sv h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: break-word; }
+.sv section > h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.1; margin-bottom: var(--space-5); }
+.sv-head { display: grid; justify-items: center; text-align: center; margin-bottom: var(--space-8); }
+.sv-intro { margin: var(--space-5) 0; max-width: 62ch; font-size: var(--text-lg); }
+.sv-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sv-panel { display: block; padding: var(--space-5); border-radius: var(--radius); background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(0, 0, 0, 0.06); }
+.sv-panel h3 { font-size: var(--text-xl); line-height: 1.2; margin-bottom: var(--space-2); }
+.sv-panel p { font-weight: 300; }
+.sv-btn { display: inline-flex; gap: 10px; padding: 14px 22px; border-radius: 999px; background: #111; color: #fff; font-size: var(--text-base); line-height: 1.2; }
+.sv-btn:hover { background: #333; }
+.sv a:focus-visible, .sv summary:focus-visible, .sv-services a:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+
+.sv-crumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); font-size: var(--text-sm); }
+.sv-crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.sv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-7); align-items: start; }
+.sv-price h2 { font-size: var(--text-xl); line-height: 1.2; margin-bottom: var(--space-3); }
+.sv-price .sv-btn { margin-top: var(--space-5); }
+.sv-price li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.sv-price strong { white-space: nowrap; font-weight: 500; }
+
+.sv-fit, .sv-works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.sv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.sv-works { gap: var(--space-6) var(--space-5); }
+.sv-works img { display: block; width: 100%; border-radius: var(--radius-lg); }
+.sv-works h3 { margin-top: var(--space-3); font-size: var(--text-xl); line-height: 1.25; }
+.sv-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); counter-reset: step; }
+.sv-steps li { counter-increment: step; }
+.sv-steps li::before { content: counter(step); display: block; margin-bottom: var(--space-4); font-size: var(--text-sm); color: #666; }
+.sv-faq { display: grid; gap: var(--space-3); max-width: 860px; }
+.sv-faq summary { cursor: pointer; font-weight: 500; }
+.sv-faq p { margin-top: var(--space-3); }
+
+.sv-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
+.sv-service { display: flex; flex-direction: column; height: 100%; transition: transform var(--anim--hover-time) var(--anim--hover-ease); }
+.sv-service:hover { transform: translateY(-3px); }
+.sv-service__foot { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: auto; padding-top: var(--space-5); font-size: var(--text-sm); font-weight: 500; }
+
+@media (max-width: 980px) {
+  .sv-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .sv-grid, .sv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .sv { padding: 120px var(--container-gutter) 96px; }
+  .sv section { margin-top: var(--space-8); }
+  .sv-fit, .sv-grid, .sv-steps, .sv-works { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .sv-service { transition: none; } }

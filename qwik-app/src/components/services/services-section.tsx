@@ -2,7 +2,8 @@ import { component$ } from '@builder.io/qwik';
 import { useLocation } from '@builder.io/qwik-city';
 import './ServicesSection.css';
 import { GlassEffect } from '~/components/ui/GlassEffect';
-import { getLocaleFromPathname } from '~/lib/i18n';
+import { getLocaleFromPathname, localizePath } from '~/lib/i18n';
+import { services as pages, servicesCopy } from '~/lib/services';
 
 export default component$(() => {
     const loc = useLocation();
@@ -25,13 +26,13 @@ export default component$(() => {
                         'Перевожу ваш дизайн в чистый, быстрый и адаптивный код. Подходит, если у вас есть Figma-дизайн и нужно собрать рабочий сайт.'
                 },
                 {
-                    tag: 'Sanity',
+                    tag: 'Админка',
                     title: 'Интеграция CMS и админки',
                     description:
-                        'Подключаю админ-панель Sanity, чтобы вы могли редактировать тексты, картинки и проекты без программиста.'
+                        'Подключаю удобную админ-панель, чтобы вы могли редактировать тексты, картинки и проекты без программиста.'
                 },
                 {
-                    tag: 'Qwik / Sanity',
+                    tag: 'SEO',
                     title: 'SEO-настройка и оптимизация',
                     description:
                         'Прописываю мета-теги, alt, заголовки и структуру, чтобы сайт попадал в Google и работал быстро.'
@@ -54,13 +55,13 @@ export default component$(() => {
                         'Transform designul tău în cod curat, rapid și adaptiv. Potrivit dacă ai deja designul în Figma și trebuie construit site-ul.'
                 },
                 {
-                    tag: 'Sanity',
+                    tag: 'Admin',
                     title: 'Integrare CMS si admin',
                     description:
-                        'Conectez panoul Sanity ca să poți edita textele, imaginile și proiectele fără programator.'
+                        'Conectez un panou comod ca să poți edita textele, imaginile și proiectele fără programator.'
                 },
                 {
-                    tag: 'Qwik / Sanity',
+                    tag: 'SEO',
                     title: 'SEO si optimizare',
                     description:
                         'Setez meta taguri, alt-uri, headings și structură ca site-ul să intre în Google și să rămână rapid.'
@@ -83,13 +84,13 @@ export default component$(() => {
                         'I turn your design into clean, fast and responsive code. A good fit if you already have a Figma design and need a working site.'
                 },
                 {
-                    tag: 'Sanity',
+                    tag: 'Admin',
                     title: 'CMS and admin integration',
                     description:
-                        'I connect a Sanity admin panel so you can edit text, images and projects without relying on a developer.'
+                        'I connect a convenient admin panel so you can edit text, images and projects without relying on a developer.'
                 },
                 {
-                    tag: 'Qwik / Sanity',
+                    tag: 'SEO',
                     title: 'SEO setup and optimization',
                     description:
                         'I configure meta tags, alt text, headings and structure so the website performs well and is indexable in Google.'
@@ -117,6 +118,13 @@ export default component$(() => {
                         </GlassEffect>
                     ))}
                 </div>
+                <nav class="services__links" aria-label={servicesCopy[locale].all}>
+                    {pages.map((page) => (
+                        <a key={page.slug} href={localizePath(locale, `/services/${page.slug}/`)}>
+                            {page.text[locale].name} <span aria-hidden="true">→</span>
+                        </a>
+                    ))}
+                </nav>
             </div>
         </section>
     );

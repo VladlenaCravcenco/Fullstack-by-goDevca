@@ -36,7 +36,7 @@ export default component$(() => {
       closeMenu: 'Закрыть меню',
       cta: 'заполнить бриф',
       nav: [
-        { label: 'Услуги', href: '/#services' },
+        { label: 'Услуги', href: '/services/' },
         { label: 'Проекты', href: '/projects' },
         { label: 'Обо мне', href: '/#about' },
         { label: 'Блог', href: '/blog' },
@@ -51,7 +51,7 @@ export default component$(() => {
       closeMenu: 'Închide meniul',
       cta: 'completează brief-ul',
       nav: [
-        { label: 'Servicii', href: '/#services' },
+        { label: 'Servicii', href: '/services/' },
         { label: 'Proiecte', href: '/projects' },
         { label: 'Despre mine', href: '/#about' },
         { label: 'Blog', href: '/blog' },
@@ -66,7 +66,7 @@ export default component$(() => {
       closeMenu: 'Close menu',
       cta: 'fill out the brief',
       nav: [
-        { label: 'Services', href: '/#services' },
+        { label: 'Services', href: '/services/' },
         { label: 'Projects', href: '/projects' },
         { label: 'About', href: '/#about' },
         { label: 'Blog', href: '/blog' },

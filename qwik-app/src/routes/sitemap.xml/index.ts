@@ -1,6 +1,7 @@
 import type { RequestHandler } from '@builder.io/qwik-city';
 import { getSitemapEntries } from '~/lib/content';
 import { buildSitemap } from '~/lib/seo';
+import { services } from '~/lib/services';
 
 export const onGet: RequestHandler = async ({ send, headers }) => {
   let entries: Awaited<ReturnType<typeof getSitemapEntries>>;
@@ -20,6 +21,8 @@ export const onGet: RequestHandler = async ({ send, headers }) => {
     200,
     buildSitemap([
       { path: '/' },
+      { path: '/services' },
+      ...services.map(({ slug }) => ({ path: `/services/${slug}` })),
       { path: '/projects' },
       { path: '/blog' },
       { path: '/brief' },
