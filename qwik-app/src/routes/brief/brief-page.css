@@ -315,3 +315,26 @@
     font-size: 22px;
   }
 }
+
+/* ===== RESULT OF SENDING ===== */
+.brief_status p {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 500;
+}
+
+.brief_status a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#brief-form .brief_trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,20 +1,21 @@
-import { component$, useVisibleTask$, $ } from '@builder.io/qwik';
+import { component$, useSignal, useVisibleTask$, $ } from '@builder.io/qwik';
 import { DocumentHead, useLocation } from '@builder.io/qwik-city';
 import { getLocaleFromPathname } from '~/lib/i18n';
+import { services } from '~/lib/services';
 import './brief-page.css';
 
 const briefCopy = {
   ru: {
-    title: 'Бриф на разработку сайта',
+    title: 'Бриф на проект',
     subtitle:
       'Ответьте на несколько вопросов, этого достаточно, чтобы я предложила подходящее решение.',
     navLabel: 'Навигация по брифу',
-    nav: ['Контактные данные', 'О проекте', 'Целевая аудитория', 'Формат сайта', 'Детали'],
+    nav: ['Контактные данные', 'О проекте', 'Целевая аудитория', 'Что нужно', 'Детали'],
     sections: {
       contacts: 'Контактные данные',
       about: 'О проекте',
       audience: 'Целевая аудитория',
-      format: 'Формат сайта',
+      format: 'Что нужно',
       details: 'Детали',
     },
     fields: {
@@ -24,18 +25,18 @@ const briefCopy = {
       contactPlaceholder: 'Telegram / WhatsApp',
       projectDescription: 'Кратко опишите ваш проект *',
       projectDescriptionPlaceholder: 'Что вы делаете и для кого',
-      goal: 'Зачем вам сайт?',
+      goal: 'Какая у проекта цель?',
       goalPlaceholder: 'Продажи, презентация, запуск продукта и т.д.',
-      cta: 'Что должен сделать пользователь на сайте?',
+      cta: 'Если нужен сайт или бот: что должен сделать пользователь?',
       ctaPlaceholder: 'Оставить заявку / купить / написать',
       audience: 'Кто ваш клиент?',
       audiencePlaceholder: 'Возраст, страна, тип клиентов',
       usp: 'Почему выбирают именно вас?',
       uspPlaceholder: 'Уникальность, сильные стороны',
-      siteType: 'Какой сайт вам нужен?',
-      references: 'Примеры сайтов, которые нравятся',
+      siteType: 'Какая услуга вам нужна?',
+      references: 'Примеры, которые нравятся',
       referencesPlaceholder: '2-5 ссылок',
-      antiReferences: 'Что не нравится на других сайтах',
+      antiReferences: 'Что не нравится у других',
       antiReferencesPlaceholder: 'Коротко, без воды',
       style: 'Какой стиль вы ожидаете?',
       stylePlaceholder: 'Минимализм, премиум, технологично',
@@ -49,8 +50,6 @@ const briefCopy = {
     },
     selects: {
       choose: 'Выберите',
-      landing: 'Лендинг',
-      corporate: 'Корпоративный сайт',
       shop: 'Интернет-магазин',
       unknown: 'Нужна консультация',
       budget1: 'до 500 €',
@@ -60,21 +59,22 @@ const briefCopy = {
     },
     submit: 'отправить бриф',
     success: 'Спасибо! Бриф отправлен.',
-    error: 'Ошибка при отправке. Попробуйте позже.',
-    headTitle: 'Бриф на разработку сайта | godevca',
-    headDescription: 'Короткий и удобный бриф для заказа сайта',
+    sending: 'Отправляю…',
+    error: 'Не получилось отправить. Ваши ответы сохранились в форме. Попробуйте ещё раз или напишите мне напрямую:',
+    headTitle: 'Бриф на сайт, логотип, бот или рекламу | godevca',
+    headDescription: 'Короткий бриф для заказа сайта, Telegram-бота, логотипа, рекламы или 3D. Ответьте на несколько вопросов, и я предложу решение.',
   },
   ro: {
-    title: 'Brief pentru dezvoltarea site-ului',
+    title: 'Brief pentru proiect',
     subtitle:
       'Răspunde la câteva întrebări, iar asta va fi suficient ca să îți propun soluția potrivită.',
     navLabel: 'Navigare prin brief',
-    nav: ['Date de contact', 'Despre proiect', 'Public țintă', 'Formatul site-ului', 'Detalii'],
+    nav: ['Date de contact', 'Despre proiect', 'Public țintă', 'Ce ai nevoie', 'Detalii'],
     sections: {
       contacts: 'Date de contact',
       about: 'Despre proiect',
       audience: 'Public țintă',
-      format: 'Formatul site-ului',
+      format: 'Ce ai nevoie',
       details: 'Detalii',
     },
     fields: {
@@ -84,18 +84,18 @@ const briefCopy = {
       contactPlaceholder: 'Telegram / WhatsApp',
       projectDescription: 'Descrie pe scurt proiectul tău *',
       projectDescriptionPlaceholder: 'Ce faci și pentru cine',
-      goal: 'De ce ai nevoie de site?',
+      goal: 'Care este scopul proiectului?',
       goalPlaceholder: 'Vânzări, prezentare, lansare de produs etc.',
-      cta: 'Ce ar trebui să facă utilizatorul pe site?',
+      cta: 'Dacă ai nevoie de site sau bot: ce trebuie să facă utilizatorul?',
       ctaPlaceholder: 'Să lase cerere / să cumpere / să scrie',
       audience: 'Cine este clientul tău?',
       audiencePlaceholder: 'Vârstă, țară, tip de clienți',
       usp: 'De ce va aleg anume pe voi?',
       uspPlaceholder: 'Unicitate, puncte forte',
-      siteType: 'Ce tip de site îți trebuie?',
-      references: 'Exemple de site-uri care îți plac',
+      siteType: 'Ce serviciu îți trebuie?',
+      references: 'Exemple care îți plac',
       referencesPlaceholder: '2-5 linkuri',
-      antiReferences: 'Ce nu îți place la alte site-uri',
+      antiReferences: 'Ce nu îți place la alții',
       antiReferencesPlaceholder: 'Pe scurt, fără apă',
       style: 'Ce stil aștepți?',
       stylePlaceholder: 'Minimalist, premium, tehnologic',
@@ -109,8 +109,6 @@ const briefCopy = {
     },
     selects: {
       choose: 'Alege',
-      landing: 'Landing page',
-      corporate: 'Site corporate',
       shop: 'Magazin online',
       unknown: 'Am nevoie de consultație',
       budget1: 'până la 500 €',
@@ -120,21 +118,22 @@ const briefCopy = {
     },
     submit: 'trimite brief-ul',
     success: 'Mulțumesc! Brief-ul a fost trimis.',
-    error: 'Eroare la trimitere. Încearcă mai târziu.',
-    headTitle: 'Brief pentru dezvoltarea site-ului | godevca',
-    headDescription: 'Brief scurt și comod pentru comanda unui site',
+    sending: 'Se trimite…',
+    error: 'Nu s-a putut trimite. Răspunsurile tale au rămas în formular. Încearcă din nou sau scrie-mi direct:',
+    headTitle: 'Brief pentru site, logo, bot sau publicitate | godevca',
+    headDescription: 'Brief scurt pentru comanda unui site, bot Telegram, logo, publicitate sau 3D. Răspunde la câteva întrebări și îți propun o soluție.',
   },
   en: {
-    title: 'Website project brief',
+    title: 'Project brief',
     subtitle:
       'Answer a few questions and that will be enough for me to suggest the right solution.',
     navLabel: 'Brief navigation',
-    nav: ['Contact details', 'About the project', 'Target audience', 'Website format', 'Details'],
+    nav: ['Contact details', 'About the project', 'Target audience', 'What you need', 'Details'],
     sections: {
       contacts: 'Contact details',
       about: 'About the project',
       audience: 'Target audience',
-      format: 'Website format',
+      format: 'What you need',
       details: 'Details',
     },
     fields: {
@@ -144,18 +143,18 @@ const briefCopy = {
       contactPlaceholder: 'Telegram / WhatsApp',
       projectDescription: 'Briefly describe your project *',
       projectDescriptionPlaceholder: 'What you do and who it is for',
-      goal: 'Why do you need a website?',
+      goal: 'What is the goal of the project?',
       goalPlaceholder: 'Sales, presentation, product launch, etc.',
-      cta: 'What should the user do on the website?',
+      cta: 'If you need a website or bot: what should the user do?',
       ctaPlaceholder: 'Leave a request / buy / message you',
       audience: 'Who is your customer?',
       audiencePlaceholder: 'Age, country, type of clients',
       usp: 'Why do people choose you specifically?',
       uspPlaceholder: 'Uniqueness, strong points',
-      siteType: 'What type of website do you need?',
-      references: 'Examples of websites you like',
+      siteType: 'Which service do you need?',
+      references: 'Examples you like',
       referencesPlaceholder: '2-5 links',
-      antiReferences: 'What do you dislike on other websites',
+      antiReferences: 'What you dislike about others',
       antiReferencesPlaceholder: 'Short and specific',
       style: 'What style do you expect?',
       stylePlaceholder: 'Minimal, premium, tech-forward',
@@ -169,8 +168,6 @@ const briefCopy = {
     },
     selects: {
       choose: 'Choose',
-      landing: 'Landing page',
-      corporate: 'Corporate website',
       shop: 'Online store',
       unknown: 'I need consultation',
       budget1: 'up to 500 €',
@@ -180,9 +177,10 @@ const briefCopy = {
     },
     submit: 'send brief',
     success: 'Thanks! Your brief has been sent.',
-    error: 'Submission failed. Please try again later.',
-    headTitle: 'Website project brief | godevca',
-    headDescription: 'A short and convenient website brief form',
+    sending: 'Sending…',
+    error: 'Could not send the brief. Your answers are still in the form. Please try again or write to me directly:',
+    headTitle: 'Brief for a website, logo, bot or advertising | godevca',
+    headDescription: 'A short brief for a website, Telegram bot, logo, advertising or 3D. Answer a few questions and I will suggest a solution.',
   },
 } as const;
 
@@ -190,6 +188,9 @@ export default component$(() => {
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
   const copy = briefCopy[locale];
+  const state = useSignal<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  // Service pages open the brief with their service already chosen.
+  const chosen = loc.url.searchParams.get('service');
 
   useVisibleTask$(() => {
     const script = document.createElement('script');
@@ -254,20 +255,27 @@ export default component$(() => {
     onScroll();
   });
 
-  const handleSubmit = $((e: Event) => {
-    e.preventDefault();
-    const form = e.target as HTMLFormElement;
+  const handleSubmit = $(async (_: Event, form: HTMLFormElement) => {
+    if (state.value === 'sending') return;
+    state.value = 'sending';
 
-    // @ts-expect-error emailjs is loaded from CDN and has no TS types
-    emailjs
-      .sendForm('service_n7rshy8', 'template_d4ohs9n', form)
-      .then(() => {
-        alert(copy.success);
-        form.reset();
-      })
-      .catch(() => {
-        alert(copy.error);
-      });
+    // Two independent channels: the brief counts as sent when at least one of them worked.
+    const telegram = async () => {
+      const res = await fetch('/api/telegram-notify/', { method: 'POST', body: new FormData(form) });
+      if (!(await res.json()).ok) throw new Error('telegram');
+    };
+    const email = async () => {
+      // @ts-expect-error emailjs is loaded from CDN and has no TS types
+      await window.emailjs.sendForm('service_n7rshy8', 'template_d4ohs9n', form);
+    };
+    const results = await Promise.allSettled([telegram(), email()]);
+
+    if (results.some((result) => result.status === 'fulfilled')) {
+      form.reset();
+      state.value = 'sent';
+    } else {
+      state.value = 'failed';
+    }
   });
 
   return (
@@ -298,6 +306,10 @@ export default component$(() => {
 
       <div class="brief_right">
         <form id="brief-form" preventdefault:submit onSubmit$={handleSubmit}>
+          <input type="hidden" name="locale" value={locale} />
+          {/* Hidden from people; only spam robots fill it in */}
+          <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" class="brief_trap" />
+
           <fieldset id="contacts">
             <h2>{copy.sections.contacts}</h2>
 
@@ -362,10 +374,13 @@ export default component$(() => {
               {copy.fields.siteType}
               <select name="site_type">
                 <option value="">{copy.selects.choose}</option>
-                <option value="landing">{copy.selects.landing}</option>
-                <option value="corporate">{copy.selects.corporate}</option>
-                <option value="shop">{copy.selects.shop}</option>
-                <option value="unknown">{copy.selects.unknown}</option>
+                {services.map((service) => (
+                  <option key={service.slug} value={service.text.ru.name} selected={service.slug === chosen}>
+                    {service.text[locale].name}
+                  </option>
+                ))}
+                <option value="Интернет-магазин">{copy.selects.shop}</option>
+                <option value="Нужна консультация">{copy.selects.unknown}</option>
               </select>
             </label>
 
@@ -402,10 +417,10 @@ export default component$(() => {
               {copy.fields.budget}
               <select name="budget">
                 <option value="">{copy.selects.choose}</option>
-                <option value="до 500">{copy.selects.budget1}</option>
-                <option value="500-1000">{copy.selects.budget2}</option>
-                <option value="1000-2000">{copy.selects.budget3}</option>
-                <option value="discussion">{copy.selects.discussion}</option>
+                <option value="до 500 €">{copy.selects.budget1}</option>
+                <option value="500-1000 €">{copy.selects.budget2}</option>
+                <option value="1000-2000 €">{copy.selects.budget3}</option>
+                <option value="Обсуждается">{copy.selects.discussion}</option>
               </select>
             </label>
 
@@ -416,9 +431,21 @@ export default component$(() => {
           </fieldset>
 
           <div class="btn btn--primary">
-            <button type="submit" class="glass-btn">
-              <span>{copy.submit}</span>
+            <button type="submit" class="glass-btn" disabled={state.value === 'sending'}>
+              <span>{state.value === 'sending' ? copy.sending : copy.submit}</span>
             </button>
+          </div>
+
+          <div class="brief_status" role="status">
+            {state.value === 'sent' ? <p>{copy.success}</p> : null}
+            {state.value === 'failed' ? (
+              <p>
+                {copy.error}{' '}
+                <a href="https://t.me/Cravcenco_frontend" target="_blank" rel="noopener noreferrer">Telegram</a>,{' '}
+                <a href="https://wa.me/37378158084" target="_blank" rel="noopener noreferrer">WhatsApp</a>,{' '}
+                <a href="mailto:godevca@gmail.com">godevca@gmail.com</a>
+              </p>
+            ) : null}
           </div>
         </form>
       </div>

@@ -74,7 +74,7 @@ export default component$(() => {
               ))}
             </ul>
           ) : <p>{copy.onRequest}</p>}
-          <a class="sv-btn" href={localizePath(locale, '/brief')}>{copy.brief} <span aria-hidden="true">→</span></a>
+          <a class="sv-btn" href={localizePath(locale, `/brief/?service=${service.slug}`)}>{copy.brief} <span aria-hidden="true">→</span></a>
         </aside>
       </header>
 
