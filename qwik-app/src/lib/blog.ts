@@ -1,22 +1,10 @@
+import type { Block } from '~/lib/admin/content';
+import type { Image } from '~/lib/content';
 import type { Locale } from '~/lib/i18n';
 
 export const blogCategories = ['react', 'qwik', 'design', '3d', 'ai'] as const;
 
 export type BlogCategory = (typeof blogCategories)[number];
-
-export type PortableTextChild = {
-  _key?: string;
-  text?: string;
-};
-
-export type PortableTextBlock = {
-  _key?: string;
-  _type?: string;
-  style?: string;
-  listItem?: 'bullet' | 'number';
-  level?: number;
-  children?: PortableTextChild[];
-};
 
 export type BlogListItem = {
   _id: string;
@@ -27,14 +15,14 @@ export type BlogListItem = {
   publishedAt: string;
   readingTime: number;
   featured?: boolean;
-  cover?: unknown;
+  cover?: Image | null;
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string[];
 };
 
 export type BlogPost = BlogListItem & {
-  content: PortableTextBlock[];
+  content: Block[];
 };
 
 export const blogCategoryCopy: Record<
@@ -190,8 +178,4 @@ export function isBlogCategory(value: string | null | undefined): value is BlogC
 
 export function normalizeBlogCategory(value: string | null | undefined): BlogCategory {
   return isBlogCategory(value) ? value : 'design';
-}
-
-export function getPortableTextQuery(fieldName: string): string {
-  return `coalesce(${fieldName}[$locale], ${fieldName}.ru, [])`;
 }

@@ -4,7 +4,8 @@ import {
   type DocumentHead,
   useLocation,
 } from "@builder.io/qwik-city";
-import { PortableText } from "~/components/blog/portable-text";
+import { ArticleText } from "~/components/blog/article-text";
+import { Photo } from "~/components/ui/Photo";
 import {
   blogCategoryCopy,
   blogPageCopy,
@@ -13,59 +14,22 @@ import {
   type BlogPost,
 } from "~/lib/blog";
 import { uiCopy, getLocaleFromPathname, localizePath } from "~/lib/i18n";
-import {
-  localizedString,
-  localizedStringArray,
-  localizedPortableText,
-  localizedText,
-  sanity,
-} from "~/lib/sanity";
-import { urlFor } from "~/lib/imageUrl";
-import { getSeededBlogPosts } from "~/lib/blogSeed";
+import { getPost } from "~/lib/content";
+import { previewUrl } from "~/lib/supabase";
 import "./post-page.css";
 
-const BLOG_POST_QUERY = `
-*[_type=="post" && (count(content[$locale]) > 0 || count(content.ru) > 0 || count(content) > 0) && slug.current == $slug][0]{
-  _id,
-  "title": ${localizedString("titleI18n", "title", 'slug.current')},
-  "slug": slug.current,
-  category,
-  "excerpt": ${localizedText("excerptI18n", "excerpt", '""')},
-  publishedAt,
-  readingTime,
-  featured,
-  cover,
-  "content": ${localizedPortableText("content", "content", "[]")},
-  "seoTitle": ${localizedString("seoTitleI18n", "seoTitle", '""')},
-  "seoDescription": ${localizedText("seoDescriptionI18n", "seoDescription", '""')},
-  "seoKeywords": ${localizedStringArray("seoKeywordsI18n")}
-}
-`;
-
-export const useBlogPost = routeLoader$<BlogPost | null>(
-  async ({ params, status, url }) => {
-    try {
-      const locale = getLocaleFromPathname(url.pathname);
-      const post = await sanity.fetch(BLOG_POST_QUERY, {
-        slug: params.post,
-        locale,
-      });
-
-      if (post) return post;
-
-      const fallbackPost =
-        getSeededBlogPosts(getLocaleFromPathname(url.pathname)).find((item) => item.slug === params.post) || null;
-      if (!fallbackPost) status(404);
-      return fallbackPost;
-    } catch (error: any) {
-      console.error("Sanity BLOG_POST fetch failed:", error?.message || error);
-      const fallbackPost =
-        getSeededBlogPosts(getLocaleFromPathname(url.pathname)).find((item) => item.slug === params.post) || null;
-      if (!fallbackPost) status(404);
-      return fallbackPost;
-    }
-  },
-);
+export const useBlogPost = routeLoader$<BlogPost | null>(async ({ params, status, url }) => {
+  try {
+    const post = await getPost(params.post, getLocaleFromPathname(url.pathname));
+    if (!post) status(404);
+    return post;
+  } catch (error) {
+    // 503 tells search engines to come back later instead of dropping the page.
+    console.error("Blog post failed:", error);
+    status(503);
+    return null;
+  }
+});
 
 export default component$(() => {
   const post = useBlogPost().value;
@@ -85,14 +49,6 @@ export default component$(() => {
 
   const category = normalizeBlogCategory(post.category);
   const categoryCopy = blogCategoryCopy[locale][category];
-  const coverUrl = (post.cover as any)?.asset?._ref
-    ? urlFor(post.cover as any)
-        .width(1600)
-        .height(1000)
-        .fit("crop")
-        .auto("format")
-        .url()
-    : "";
 
   return (
     <article class="post-page">
@@ -116,22 +72,15 @@ export default component$(() => {
           <p>{post.excerpt}</p>
         </header>
 
-        {coverUrl ? (
+        {post.cover ? (
           <div class="post-page__cover">
-            <img
-              src={coverUrl}
-              width={1600}
-              height={1000}
-              alt={post.title}
-              loading="eager"
-              decoding="async"
-            />
+            <Photo image={post.cover} alt={post.title} crop={16 / 10} sizes="(max-width: 1240px) 100vw, 1240px" eager />
           </div>
         ) : null}
 
         <div class="post-page__content">
           <div class="post-page__article">
-            <PortableText blocks={post.content} />
+            <ArticleText blocks={post.content} />
           </div>
 
           <aside class="post-page__sidebar">
@@ -196,14 +145,7 @@ export const head: DocumentHead = ({ resolveValue, url }) => {
         property: "article:published_time",
         content: post.publishedAt,
       },
-      ...((post.cover as any)?.asset?._ref
-        ? [
-            {
-              property: "og:image",
-              content: urlFor(post.cover as any).width(1200).height(630).fit("crop").format("jpg").url(),
-            },
-          ]
-        : []),
+      ...(post.cover ? [{ property: "og:image", content: previewUrl(post.cover.path) }] : []),
       ...(keywords
         ? [
             {

@@ -2,20 +2,11 @@ import { component$ } from '@builder.io/qwik';
 import { useLocation } from '@builder.io/qwik-city';
 import './ProjectsSection.css';
 import { GlassEffect } from '~/components/ui/GlassEffect';
-import { urlFor } from '~/lib/imageUrl';
+import { Photo } from '~/components/ui/Photo';
+import type { WorkCard } from '~/lib/content';
 import { getLocaleFromPathname, localizePath } from '~/lib/i18n';
 
-export type HomeProject = {
-  _id: string;
-  title: string;
-  slug: string;
-  tags?: string[];
-  cover?: any;
-  // опционально: если позже добавишь duration в Sanity — подключим
-  duration?: string;
-};
-
-export default component$(({ projects }: { projects: HomeProject[] }) => {
+export default component$(({ projects }: { projects: WorkCard[] }) => {
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
   const copy = {
@@ -56,25 +47,12 @@ export default component$(({ projects }: { projects: HomeProject[] }) => {
         </div>
 
         <div class="projects__grid">
-          {(projects || []).map((p) => {
-            const coverUrl =
-              p.cover?.asset?._ref
-                ? urlFor(p.cover).width(1400).height(900).fit('crop').auto('format').url()
-                : '';
-
+          {projects.map((p) => {
             return (
-              <a href={localizePath(locale, `/projects/${p.slug}`)} key={p._id} class="pCard">
+              <a href={localizePath(locale, `/projects/${p.slug}`)} key={p.id} class="pCard">
                 <div class="pCard__media">
-                  {coverUrl ? (
-                    <img
-                      class="pCard__img"
-                      src={coverUrl}
-                      alt={p.title}
-                      loading="lazy"
-                      decoding="async"
-                      width={1400}
-                      height={900}
-                    />
+                  {p.cover ? (
+                    <Photo class="pCard__img" image={p.cover} alt={p.title} crop={16 / 9} sizes="(max-width: 900px) 100vw, 700px" />
                   ) : (
                     <div class="pCard__img pCard__placeholder" aria-hidden="true" />
                   )}
@@ -83,18 +61,11 @@ export default component$(({ projects }: { projects: HomeProject[] }) => {
                 <div class="pCard__body">
                   <h3 class="pCard__title">{p.title}</h3>
 
-                  <div class="pCard__meta">
-                    {p.duration ? (
-                      <span class="pBadge">
-                        <span class="pBadge__icon" aria-hidden="true">⏱</span>
-                        {p.duration}
-                      </span>
-                    ) : null}
-                  </div>
+                  <div class="pCard__meta" />
 
                   <div class="pCard__tags">
-                    {(p.tags || []).slice(0, 4).map((t, i) => (
-                      <span class="pTag" key={`${p._id}-${t}-${i}`}>{t}</span>
+                    {p.directions.slice(0, 4).map((d) => (
+                      <span class="pTag" key={d.value}>{d.label}</span>
                     ))}
                     <span class="pArrow" aria-hidden="true">→</span>
                   </div>

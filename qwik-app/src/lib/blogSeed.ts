@@ -1,6 +1,10 @@
 import type { Locale } from './i18n';
 import { blogSeedTranslations } from './blogSeedTranslations';
-import type { BlogPost } from '~/lib/blog';
+import type { BlogPost as SitePost } from '~/lib/blog';
+
+type SeedBlock = { _type: string; style?: string; listItem?: 'bullet' | 'number'; children: Array<{ _type: string; text: string }> };
+// Source of the first import into the database (supabase/import); the site itself reads the database.
+type BlogPost = Omit<SitePost, 'content'> & { content: SeedBlock[] };
 
 const block = (text: string, style: 'normal' | 'h2' | 'h3' | 'blockquote' = 'normal') => ({
   _type: 'block',

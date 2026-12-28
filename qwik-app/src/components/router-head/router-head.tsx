@@ -11,6 +11,7 @@ export const RouterHead = component$(() => {
   const head = useDocumentHead();
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
+  const isAdmin = loc.url.pathname.startsWith("/admin");
   const canonical = pageUrl(locale, stripLocalePrefix(loc.url.pathname));
   const description = head.meta.find((m) => m.name === "description")?.content;
   const image = head.meta.find((m) => m.property === "og:image")?.content;
@@ -38,8 +39,8 @@ export const RouterHead = component$(() => {
         rel="stylesheet"
       />
       <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet"></link>
-      <link rel="canonical" href={canonical} />
-      {pageAlternates(loc.url.pathname).map((alternate) => (
+      {!isAdmin && <link rel="canonical" href={canonical} />}
+      {!isAdmin && pageAlternates(loc.url.pathname).map((alternate) => (
         <link key={alternate.hreflang} rel="alternate" {...alternate} />
       ))}
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -53,7 +54,7 @@ export const RouterHead = component$(() => {
         <meta key={m.key} {...m} />
       ))}
 
-      {social.map((tag) => (
+      {!isAdmin && social.map((tag) => (
         <meta key={tag.property} {...tag} />
       ))}
       <meta name="twitter:card" content="summary_large_image" />

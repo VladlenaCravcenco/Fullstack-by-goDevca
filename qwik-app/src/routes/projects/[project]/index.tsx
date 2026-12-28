@@ -1,91 +1,21 @@
-import { withProjectDirections } from '~/lib/projectDirections';
-import { translateLegacyProject } from '~/lib/projectTranslations';
 import { component$ } from '@builder.io/qwik';
 import { routeLoader$, type DocumentHead, useLocation } from '@builder.io/qwik-city';
-import { sanity, localizedString } from '~/lib/sanity';
-import { urlFor } from '~/lib/imageUrl';
-import { uiCopy, getLocaleFromPathname, localizePath } from '~/lib/i18n';
-import './project-page.css';
-import { demoImpact } from '~/lib/projectImpact';
 import { Impact } from '~/components/case/Impact';
+import { Photo } from '~/components/ui/Photo';
+import { getWork, type Work } from '~/lib/content';
+import { uiCopy, getLocaleFromPathname, localizePath } from '~/lib/i18n';
+import { previewUrl } from '~/lib/supabase';
+import './project-page.css';
 
-const QUERY = `
-*[_type=="project" && slug.current == $slug][0]{
-  _id,
-  "title": coalesce(select($locale != "ru" => titleI18n[$locale]), title, ${localizedString('titleI18n', undefined, 'slug.current')}),
-  "slug": slug.current,
-  impact{
-    hidden, demo, photo,
-    "heading": coalesce(heading[$locale], heading.ru),
-    "author": coalesce(author[$locale], author.ru),
-    "role": coalesce(role[$locale], role.ru),
-    "quote": coalesce(quote[$locale], quote.ru),
-    "solutions": solutions[]{ "text": coalesce(@[$locale], @.ru) }[].text,
-    "metrics": metrics[]{
-      "value": coalesce(value[$locale], value.ru),
-      "label": coalesce(label[$locale], label.ru)
-    }
-  },
-
-  hero{
-    directions,
-    "directionRefs": directionRefs[]->{_id, "title": coalesce(titleI18n[$locale], title)},
-    "pills": coalesce(select($locale != "ru" => pillsI18n[$locale]), pills, pillsI18n.ru, []),
-    "intro": coalesce(introI18n[$locale], introI18n.ru, intro),
-    "taskText": coalesce(taskTextI18n[$locale], taskTextI18n.ru, taskText),
-    "ctaPrimary": {
-      "label": coalesce(ctaPrimary.labelI18n[$locale], ctaPrimary.labelI18n.ru, ctaPrimary.label),
-      "url": ctaPrimary.url
-    },
-    "duration": coalesce(durationI18n[$locale], durationI18n.ru, duration),
-    "plan": coalesce(planI18n[$locale], planI18n.ru, plan)
-  },
-
-  mockupBlock{
-    mockup,
-    agency{
-      enabled,
-      logo,
-      "name": coalesce(name, nameI18n[$locale], nameI18n.ru),
-      "note": coalesce(noteI18n[$locale], noteI18n.ru, note)
-    }
-  },
-
-  "gallery": gallery[]{
-    image,
-    "alt": coalesce(altI18n[$locale], altI18n.ru, alt)
-  },
-  relatedProjects[]->{
-    _id,
-    "title": coalesce(select($locale != "ru" => titleI18n[$locale]), title, ${localizedString('titleI18n', undefined, 'slug.current')}),
-    "slug": slug.current,
-    hero{
-    directions,
-    "directionRefs": directionRefs[]->{_id, "title": coalesce(titleI18n[$locale], title)},
-      "pills": coalesce(select($locale != "ru" => pillsI18n[$locale]), pills, pillsI18n.ru, [])
-    },
-    mockupBlock{ mockup }
-  }
-}
-`;
-
-export const useProject = routeLoader$(async ({ params, status, url }) => {
+export const useProject = routeLoader$<Work | null>(async ({ params, status, url }) => {
   try {
-    const locale = getLocaleFromPathname(url.pathname);
-    const slug = typeof params.project === 'string' ? params.project.trim() : '';
-
-    if (!slug) {
-      status(404);
-      return null;
-    }
-
-    const doc = await sanity.fetch(QUERY, { slug, locale });
-    if (!doc) status(404);
-    if (doc && !doc.impact) doc.impact = demoImpact(slug, locale);
-    return withProjectDirections(translateLegacyProject(doc ?? null, locale), locale);
-  } catch (error: any) {
-    console.error('Sanity PROJECT fetch failed:', error?.message || error);
-    status(404);
+    const work = await getWork(params.project, getLocaleFromPathname(url.pathname));
+    if (!work) status(404);
+    return work;
+  } catch (error) {
+    // 503 tells search engines to come back later instead of dropping the page.
+    console.error('Work failed:', error);
+    status(503);
     return null;
   }
 });
@@ -93,23 +23,12 @@ export const useProject = routeLoader$(async ({ params, status, url }) => {
 export default component$(() => {
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
-  const p = useProject().value as any;
+  const p = useProject().value;
   if (!p) return <section class="case"><h1>{uiCopy[locale].notFound}</h1></section>;
 
-  const hero = p.hero || {};
-  const primaryUrl = hero.ctaPrimary?.url || '';
-  const internalPath = primaryUrl.match(/^https:\/\/(?:www\.)?godevca\.com(\/.*)?$/)?.[1];
-  const primaryHref = internalPath ? localizePath(locale, internalPath) : primaryUrl;
-  const mock = p.mockupBlock || {};
-  const firstShot = p.gallery?.findIndex((item: any) => item?.image) ?? -1;
-  const impact = p.impact && !p.impact.hidden ? <Impact data={p.impact} locale={locale} /> : null;
-  const agency = mock.agency || {};
-  const relatedProjects = Array.isArray(p.relatedProjects)
-    ? p.relatedProjects.filter((item: any) => typeof item?.slug === 'string' && item.slug.length > 0)
-    : [];
-
-  const showAgency =
-    !!agency?.enabled && (!!agency?.name || !!agency?.note || !!agency?.logo);
+  const internalPath = p.siteUrl.match(/^https:\/\/(?:www\.)?godevca\.com(\/.*)?$/)?.[1];
+  const primaryHref = internalPath ? localizePath(locale, internalPath) : p.siteUrl;
+  const impact = p.impact ? <Impact data={p.impact} locale={locale} /> : null;
   const copy = {
     ru: {
       visit: 'перейти на сайт',
@@ -147,11 +66,11 @@ export default component$(() => {
         <div class="case-hero__grid">
           {/* LEFT */}
           <div class="case-hero__left">
-            {hero?.pills?.length ? (
+            {p.directions.length ? (
               <ul class="case-tags" aria-label={uiCopy[locale].tags}>
-                {hero.pills.slice(0, 6).map((t: string) => (
-                  <li class="case-tag" key={t}>
-                    {t}
+                {p.directions.slice(0, 6).map((d) => (
+                  <li class="case-tag" key={d.value}>
+                    {d.label}
                   </li>
                 ))}
               </ul>
@@ -159,26 +78,24 @@ export default component$(() => {
 
             <h1 class="case-title">{p.title}</h1>
 
-            {hero?.intro ? <p class="case-intro">{hero.intro}</p> : null}
+            {p.intro ? <p class="case-intro">{p.intro}</p> : null}
 
-            {hero?.taskText ? (
+            {p.task ? (
               <div class="case-task">
                 <div class="case-task__label">{copy.taskLabel}</div>
-                {hero?.taskText ? (
-                  <div class="case-task__text">{hero.taskText}</div>
-                ) : null}
+                <div class="case-task__text">{p.task}</div>
               </div>
             ) : null}
 
             <div class="case-actions">
-              {hero?.ctaPrimary?.url ? (
+              {p.siteUrl ? (
                 <a
                   class="btn btn--light"
                   href={primaryHref}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {hero.ctaPrimary.label || copy.visit}
+                  {p.siteLabel || copy.visit}
                 </a>
               ) : null}
 
@@ -196,11 +113,11 @@ export default component$(() => {
             <div class="case-miniMeta">
               <div class="case-miniMeta__row">
                 <div class="case-miniMeta__label">{copy.duration}</div>
-                <div class="case-miniMeta__value">{hero?.duration || '—'}</div>
+                <div class="case-miniMeta__value">{p.duration || '—'}</div>
               </div>
               <div class="case-miniMeta__row">
                 <div class="case-miniMeta__label">{copy.plan}</div>
-                <div class="case-miniMeta__value">{hero?.plan || '—'}</div>
+                <div class="case-miniMeta__value">{p.plan || '—'}</div>
               </div>
             </div>
           </aside>
@@ -208,28 +125,17 @@ export default component$(() => {
       </header>
 
       {/* BIG MOCKUP */}
-      {mock?.mockup ? (
+      {p.cover ? (
         <section class="case-mock">
           <div class="case-mock__card">
-            <img
-              class="case-mock__img"
-              src={urlFor(mock.mockup).width(2200).auto('format').url()}
-              alt={`${p.title} — ${uiCopy[locale].mockup}`}
-              loading="eager"
-              decoding="async"
-            />
+            <Photo class="case-mock__img" image={p.cover} alt={`${p.title} — ${uiCopy[locale].mockup}`} sizes="100vw" eager />
           </div>
 
-          {showAgency ? (
+          {p.agency ? (
             <div class="case-agency">
-              {agency?.logo ? (
+              {p.agency.logo ? (
                 <div class="case-agency__logo">
-                  <img
-                    src={urlFor(agency.logo).width(160).auto('format').url()}
-                    alt={agency?.name || uiCopy[locale].agency}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <Photo image={p.agency.logo} alt={p.agency.name || uiCopy[locale].agency} sizes="80px" />
                 </div>
               ) : (
                 <div
@@ -240,10 +146,10 @@ export default component$(() => {
 
               <div class="case-agency__text">
                 <div class="case-agency__name">
-                  {agency?.name || 'GROWUP AGENCY'}
+                  {p.agency.name}
                 </div>
-                {agency?.note ? (
-                  <div class="case-agency__note">{agency.note}</div>
+                {p.agency.note ? (
+                  <div class="case-agency__note">{p.agency.note}</div>
                 ) : null}
               </div>
             </div>
@@ -251,30 +157,23 @@ export default component$(() => {
         </section>
       ) : null}
 
-      {mock.mockup || firstShot < 0 ? impact : null}
+      {p.cover || !p.gallery.length ? impact : null}
       {/* GALLERY */}
-      {p.gallery?.length ? (
+      {p.gallery.length ? (
         <section class="case-gallery">
-          {p.gallery.map((item: any, i: number) => (
+          {p.gallery.map((item, i) => (
             <div key={i}>
               <div class="case-shot">
-              {item?.image ? (
-                <img
-                  src={urlFor(item.image).width(2400).auto('format').url()}
-                  alt={item?.alt || `${p.title} — ${uiCopy[locale].screen} ${i + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : null}
+              <Photo image={item.image} alt={item.alt || `${p.title} — ${uiCopy[locale].screen} ${i + 1}`} sizes="100vw" />
               </div>
-              {!mock.mockup && i === firstShot ? impact : null}
+              {!p.cover && i === 0 ? impact : null}
             </div>
           ))}
         </section>
       ) : null}
 
       {/* RELATED */}
-      {relatedProjects.length ? (
+      {p.related.length ? (
         <section class="case-related">
           <div class="case-related__head">
             <div class="case-related__kicker">{copy.relatedKicker}</div>
@@ -282,26 +181,19 @@ export default component$(() => {
           </div>
 
           <div class="related-grid">
-            {relatedProjects.slice(0, 6).map((rp: any) => (
+            {p.related.slice(0, 6).map((rp) => (
               <a class="related-card" href={localizePath(locale, `/projects/${rp.slug}`)} key={rp.slug}>
                 <div class="related-card__media">
-                  {rp?.mockupBlock?.mockup ? (
-                    <img
-                      src={urlFor(rp.mockupBlock.mockup).width(2000).auto('format').url()}
-                      alt={rp.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : null}
+                  {rp.cover ? <Photo image={rp.cover} alt={rp.title} sizes="(max-width: 900px) 100vw, 50vw" /> : null}
                 </div>
 
                 <div class="related-card__foot">
                   <div class="related-card__name">{rp.title}</div>
-                  {rp?.hero?.pills?.length ? (
+                  {rp.directions.length ? (
                     <div class="related-card__tags" aria-label={uiCopy[locale].tags}>
-                      {rp.hero.pills.slice(0, 2).map((t: string) => (
-                        <span class="related-card__tag" key={t}>
-                          {t}
+                      {rp.directions.slice(0, 2).map((d) => (
+                        <span class="related-card__tag" key={d.value}>
+                          {d.label}
                         </span>
                       ))}
                     </div>
@@ -317,19 +209,12 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = ({ resolveValue, url }) => {
-  const p: any = resolveValue(useProject);
+  const p = resolveValue(useProject);
   return {
-    title: p?.title ? `${p.title} | godevca` : uiCopy[getLocaleFromPathname(url.pathname)].project,
+    title: p ? `${p.title} | godevca` : uiCopy[getLocaleFromPathname(url.pathname)].project,
     meta: [
-      { name: 'description', content: p?.hero?.intro ?? '' },
-      ...(p?.mockupBlock?.mockup?.asset?._ref
-        ? [
-            {
-              property: 'og:image',
-              content: urlFor(p.mockupBlock.mockup).width(1200).height(630).fit('crop').format('jpg').url(),
-            },
-          ]
-        : []),
+      { name: 'description', content: p ? p.intro || p.excerpt : '' },
+      ...(p?.cover ? [{ property: 'og:image', content: previewUrl(p.cover.path) }] : []),
     ],
   };
 };
