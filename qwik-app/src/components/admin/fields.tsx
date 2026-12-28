@@ -3,7 +3,7 @@ import { locales } from '~/lib/i18n';
 import { errorText } from '~/lib/admin/client';
 import { imageUrl } from '~/lib/supabase';
 import { localeNames, type I18n, type Media } from '~/lib/admin/content';
-import { uploadImage } from '~/lib/admin/upload';
+import { uploadMedia } from '~/lib/admin/upload';
 
 /** One text in three languages, side by side. `value` is part of the form store and is edited in place. */
 export const TextField = component$<{ label: string; value: I18n; rows?: number; hint?: string; required?: boolean }>(
@@ -51,7 +51,7 @@ export const MediaPicker = component$<{ media: Media[]; multiple?: boolean; labe
       try {
         for (const [i, file] of files.entries()) {
           busy.value = `Загружаю ${i + 1} из ${files.length}…`;
-          const item = await uploadImage(file);
+          const item = await uploadMedia(file);
           if (!media.some((m) => m.id === item.id)) media.unshift(item);
           done.push(item);
         }
@@ -73,7 +73,7 @@ export const MediaPicker = component$<{ media: Media[]; multiple?: boolean; labe
             <h2>Картинки</h2>
             <label class={['adm-btn', 'adm-btn--main', busy.value && 'is-busy']}>
               {busy.value || 'Загрузить с компьютера'}
-              <input class="adm-file" type="file" accept="image/*" multiple={multiple} disabled={!!busy.value} onChange$={upload} />
+              <input class="adm-file" type="file" accept="image/*,video/mp4" multiple={multiple} disabled={!!busy.value} onChange$={upload} />
             </label>
             <button type="button" class="adm-btn" onClick$={() => dialog.value?.close()}>Закрыть</button>
           </div>

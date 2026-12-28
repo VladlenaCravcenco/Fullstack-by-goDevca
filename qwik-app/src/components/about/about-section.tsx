@@ -2,7 +2,7 @@ import { GlassEffect } from '~/components/ui/GlassEffect';
 import { component$ } from '@builder.io/qwik';
 import { useLocation } from '@builder.io/qwik-city';
 import GoogleReviews from '~/components/reviews/GoogleReviews';
-import { uiCopy, getLocaleFromPathname } from '~/lib/i18n';
+import { uiCopy, getLocaleFromPathname, localizePath } from '~/lib/i18n';
 
 import portraitSmall from '~/media/vladlena-640.webp';
 import portraitLarge from '~/media/vladlena-1200.webp';
@@ -15,6 +15,8 @@ type DesignItem =
 export default component$(() => {
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
+  const portfolio = localizePath(locale, '/projects/?kind=graphic');
+  const work = (slug: string) => localizePath(locale, `/projects/${slug}/`);
   const designItems: DesignItem[] = [
     {
       type: 'image',
@@ -22,13 +24,13 @@ export default component$(() => {
       width: 928,
       height: 522,
       alt: `${uiCopy[locale].preview} 1`,
-      href: 'https://go-de-vca.vercel.app',
+      href: work('lash-store-brandbook'),
     },
     {
       type: 'video',
       src: '/videos/design/preview-2.MP4',
       poster: '/images/design/preview-2-poster.webp',
-      href: 'https://go-de-vca.vercel.app',
+      href: portfolio,
     },
     {
       type: 'image',
@@ -36,7 +38,7 @@ export default component$(() => {
       width: 900,
       height: 1652,
       alt: `${uiCopy[locale].preview} 3`,
-      href: 'https://go-de-vca.vercel.app',
+      href: work('yoga-studio-flyers'),
     },
   ];
 
@@ -123,7 +125,7 @@ export default component$(() => {
             <a href="https://bento.me/godevca">bento.me</a>
             <p>{copy.extra}</p>
             <GlassEffect class="design-portfolio-btn">
-              <a href="https://go-de-vca.vercel.app" target="_blank" rel="noopener">
+              <a href={portfolio}>
                 {copy.portfolio}
               </a>
             </GlassEffect>
@@ -164,22 +166,20 @@ export default component$(() => {
           <div class="card design-preview">
             <div class="design-preview__head">
               <h3>{copy.designProjects}</h3>
-              <a class="design-preview__link" href="https://go-de-vca.vercel.app" target="_blank" rel="noopener">
+              <a class="design-preview__link" href={portfolio}>
                 {copy.showAll}
               </a>
             </div>
 
             <div class="design-preview__grid">
               {designItems.slice(0, 3).map((item, idx) => {
-                const href = item.href || 'https://go-de-vca.vercel.app';
+                const href = item.href || portfolio;
 
                 return (
                   <a
                     key={idx}
                     class="design-preview__item"
                     href={href}
-                    target="_blank"
-                    rel="noopener"
                     aria-label={copy.openPortfolio}
                   >
                     {item.type === 'image' ? (

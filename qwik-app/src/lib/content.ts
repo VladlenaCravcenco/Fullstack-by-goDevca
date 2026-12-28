@@ -6,10 +6,10 @@ import { supabaseKey, supabaseUrl } from './supabase';
 // Reads published content for the public pages. Used on the server only.
 
 type Text = Partial<Record<Locale, string>> | null;
-export type Image = { path: string; width: number | null; height: number | null };
+export type Image = { path: string; mime: string; width: number | null; height: number | null };
 export type Direction = { value: string; label: string };
 export type WorkCard = {
-  id: string; kind: 'web' | 'graphic'; slug: string; title: string; excerpt: string; cover: Image | null; directions: Direction[];
+  id: string; kind: 'web' | 'graphic'; year: number | null; slug: string; title: string; excerpt: string; cover: Image | null; directions: Direction[];
 };
 export type Impact = { quote: string; author: string; solutions: string[]; metrics: Array<{ value: string; label: string }> };
 export type Work = WorkCard & {
@@ -33,17 +33,17 @@ async function read(table: string, params: Record<string, string>): Promise<any[
 const pick = (text: Text | undefined, locale: Locale) => text?.[locale] || text?.ru || '';
 const byPosition = <T extends { position: number }>(rows: T[] = []) => [...rows].sort((a, b) => a.position - b.position);
 
-const IMAGE = 'path,width,height';
-const CARD = `id,kind,slug,title,excerpt,cover:media!works_cover_id_fkey(${IMAGE}),work_tags(position,tags(id,title))`;
+const IMAGE = 'path,mime,width,height';
+const CARD = `id,kind,slug,published_at,title,excerpt,cover:media!works_cover_id_fkey(${IMAGE}),work_tags(position,tags(id,title))`;
 
 const toCard = (w: any, locale: Locale): WorkCard => ({
-  id: w.id, kind: w.kind, slug: w.slug, title: pick(w.title, locale), excerpt: pick(w.excerpt, locale), cover: w.cover,
+  id: w.id, kind: w.kind, year: w.published_at ? new Date(w.published_at).getUTCFullYear() : null, slug: w.slug, title: pick(w.title, locale), excerpt: pick(w.excerpt, locale), cover: w.cover,
   directions: byPosition<any>(w.work_tags).map(({ tags: t }) => ({ value: t.id, label: pick(t.title, locale) })),
 });
 
 export async function getWorks(locale: Locale, options: { kind?: WorkCard['kind']; limit?: number } = {}): Promise<WorkCard[]> {
   const rows = await read('works', {
-    select: CARD, order: 'position',
+    select: CARD, order: 'kind,position',
     ...(options.kind && { kind: `eq.${options.kind}` }), ...(options.limit && { limit: String(options.limit) }),
   });
   return rows.map((w) => toCard(w, locale));
@@ -97,7 +97,7 @@ export async function getPost(slug: string, locale: Locale): Promise<BlogPost | 
 export async function getSitemapEntries() {
   const select = { select: 'slug,updated_at' };
   const [works, posts] = await Promise.all([
-    read('works', { ...select, order: 'position' }), read('posts', { ...select, order: 'published_at.desc' }),
+    read('works', { ...select, order: 'kind,position' }), read('posts', { ...select, order: 'published_at.desc' }),
   ]);
   const entry = (r: any): { slug: string; updatedAt: string } => ({ slug: r.slug, updatedAt: r.updated_at });
   return { works: works.map(entry), posts: posts.map(entry) };

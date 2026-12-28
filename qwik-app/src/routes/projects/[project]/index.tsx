@@ -1,6 +1,7 @@
 import { component$ } from '@builder.io/qwik';
 import { routeLoader$, type DocumentHead, useLocation } from '@builder.io/qwik-city';
 import { Impact } from '~/components/case/Impact';
+import { MediaGrid } from '~/components/case/MediaGrid';
 import { Photo } from '~/components/ui/Photo';
 import { getWork, type Work } from '~/lib/content';
 import { uiCopy, getLocaleFromPathname, localizePath } from '~/lib/i18n';
@@ -28,6 +29,10 @@ export default component$(() => {
 
   const internalPath = p.siteUrl.match(/^https:\/\/(?:www\.)?godevca\.com(\/.*)?$/)?.[1];
   const primaryHref = internalPath ? localizePath(locale, internalPath) : p.siteUrl;
+  // Graphic works keep the shape of every picture; only a landscape cover is shown large.
+  const graphic = p.kind === 'graphic';
+  const bigCover = p.cover && (!graphic || (p.cover.width ?? 0) > (p.cover.height ?? 0)) ? p.cover : null;
+  const gallery = graphic ? p.gallery.filter((item) => item.image.path !== bigCover?.path) : p.gallery;
   const impact = p.impact ? <Impact data={p.impact} locale={locale} /> : null;
   const copy = {
     ru: {
@@ -36,6 +41,7 @@ export default component$(() => {
       taskLabel: 'Задача:',
       duration: 'продолжительность:',
       plan: 'План:',
+      year: 'год:',
       relatedKicker: 'посмотреть',
       relatedTitle: 'ЕЩЕ ПРОЕКТЫ',
     },
@@ -45,6 +51,7 @@ export default component$(() => {
       taskLabel: 'Sarcina:',
       duration: 'durată:',
       plan: 'Plan:',
+      year: 'an:',
       relatedKicker: 'vezi',
       relatedTitle: 'ALTE PROIECTE',
     },
@@ -54,6 +61,7 @@ export default component$(() => {
       taskLabel: 'Task:',
       duration: 'duration:',
       plan: 'Plan:',
+      year: 'year:',
       relatedKicker: 'see',
       relatedTitle: 'MORE PROJECTS',
     },
@@ -111,25 +119,29 @@ export default component$(() => {
           {/* RIGHT META */}
           <aside class="case-hero__right" aria-label={uiCopy[locale].meta}>
             <div class="case-miniMeta">
-              <div class="case-miniMeta__row">
-                <div class="case-miniMeta__label">{copy.duration}</div>
-                <div class="case-miniMeta__value">{p.duration || '—'}</div>
-              </div>
-              <div class="case-miniMeta__row">
-                <div class="case-miniMeta__label">{copy.plan}</div>
-                <div class="case-miniMeta__value">{p.plan || '—'}</div>
-              </div>
+              {[
+                graphic && [copy.year, p.year],
+                (!graphic || p.duration) && [copy.duration, p.duration],
+                (!graphic || p.plan) && [copy.plan, p.plan],
+              ].map((row) => row && (
+                <div class="case-miniMeta__row" key={row[0]}>
+                  <div class="case-miniMeta__label">{row[0]}</div>
+                  <div class="case-miniMeta__value">{row[1] || '—'}</div>
+                </div>
+              ))}
             </div>
           </aside>
         </div>
       </header>
 
       {/* BIG MOCKUP */}
-      {p.cover ? (
+      {bigCover || p.agency ? (
         <section class="case-mock">
-          <div class="case-mock__card">
-            <Photo class="case-mock__img" image={p.cover} alt={`${p.title} — ${uiCopy[locale].mockup}`} sizes="100vw" eager />
-          </div>
+          {bigCover ? (
+            <div class="case-mock__card">
+              <Photo class="case-mock__img" image={bigCover} alt={`${p.title} — ${uiCopy[locale].mockup}`} sizes="100vw" eager />
+            </div>
+          ) : null}
 
           {p.agency ? (
             <div class="case-agency">
@@ -157,16 +169,17 @@ export default component$(() => {
         </section>
       ) : null}
 
-      {p.cover || !p.gallery.length ? impact : null}
+      {bigCover || graphic || !gallery.length ? impact : null}
       {/* GALLERY */}
-      {p.gallery.length ? (
+      {graphic && gallery.length ? <MediaGrid items={gallery.map((item, i) => ({ ...item, alt: item.alt || `${p.title} — ${i + 1}` }))} /> : null}
+      {!graphic && gallery.length ? (
         <section class="case-gallery">
-          {p.gallery.map((item, i) => (
+          {gallery.map((item, i) => (
             <div key={i}>
               <div class="case-shot">
               <Photo image={item.image} alt={item.alt || `${p.title} — ${uiCopy[locale].screen} ${i + 1}`} sizes="100vw" />
               </div>
-              {!p.cover && i === 0 ? impact : null}
+              {!bigCover && i === 0 ? impact : null}
             </div>
           ))}
         </section>
@@ -184,7 +197,7 @@ export default component$(() => {
             {p.related.slice(0, 6).map((rp) => (
               <a class="related-card" href={localizePath(locale, `/projects/${rp.slug}`)} key={rp.slug}>
                 <div class="related-card__media">
-                  {rp.cover ? <Photo image={rp.cover} alt={rp.title} sizes="(max-width: 900px) 100vw, 50vw" /> : null}
+                  {rp.cover ? <Photo image={rp.cover} alt={rp.title} crop={rp.kind === 'graphic' ? 3 / 2 : undefined} sizes="(max-width: 900px) 100vw, 50vw" /> : null}
                 </div>
 
                 <div class="related-card__foot">
