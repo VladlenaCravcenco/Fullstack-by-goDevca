@@ -9,7 +9,7 @@ import portraitLarge from '~/media/vladlena-1200.webp';
 import './about-me.css';
 
 type DesignItem =
-  | { type: 'image'; src: string; alt: string; href?: string }
+  | { type: 'image'; src: string; width: number; height: number; alt: string; href?: string }
   | { type: 'video'; src: string; poster?: string; href?: string };
 
 export default component$(() => {
@@ -18,19 +18,23 @@ export default component$(() => {
   const designItems: DesignItem[] = [
     {
       type: 'image',
-      src: '/images/design/preview-1.jpg',
+      src: '/images/design/preview-1.webp',
+      width: 928,
+      height: 522,
       alt: `${uiCopy[locale].preview} 1`,
       href: 'https://go-de-vca.vercel.app',
     },
     {
       type: 'video',
       src: '/videos/design/preview-2.MP4',
-      poster: '/images/design/preview-2-poster.jpg',
+      poster: '/images/design/preview-2-poster.webp',
       href: 'https://go-de-vca.vercel.app',
     },
     {
       type: 'image',
-      src: '/images/design/preview-3.jpg',
+      src: '/images/design/preview-3.webp',
+      width: 900,
+      height: 1652,
       alt: `${uiCopy[locale].preview} 3`,
       href: 'https://go-de-vca.vercel.app',
     },
@@ -179,7 +183,7 @@ export default component$(() => {
                     aria-label={copy.openPortfolio}
                   >
                     {item.type === 'image' ? (
-                      <img class="design-preview__media" src={item.src} alt={item.alt} loading="lazy" />
+                      <img class="design-preview__media" src={item.src} width={item.width} height={item.height} alt={item.alt} loading="lazy" />
                     ) : (
                       <video
                         class="design-preview__media"

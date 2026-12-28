@@ -21,7 +21,7 @@ export default component$<BlogSectionProps>(({ posts }) => {
   const loc = useLocation();
   const locale = getLocaleFromPathname(loc.url.pathname);
   const selectedTag = useSignal<BlogCategory>("react");
-  const backgroundImageUrl = "/images/form-cta-bg.jpg";
+  const backgroundImageUrl = "/images/form-cta-bg.webp";
   const items = posts?.length ? posts : getSeededBlogPosts(locale);
   const copy = {
     ru: {

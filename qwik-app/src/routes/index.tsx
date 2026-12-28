@@ -10,6 +10,7 @@ import {
   localizedText,
 } from "~/lib/sanity";
 import { getLocaleFromPathname } from "~/lib/i18n";
+import { homeJsonLd } from "~/lib/seo";
 import type { BlogListItem } from "~/lib/blog";
 import { getSeededBlogPosts } from "~/lib/blogSeed";
 
@@ -113,6 +114,12 @@ export const head: DocumentHead = ({ url }) => {
   return {
     title: seoCopy.title,
     meta: [{ name: "description", content: seoCopy.description }],
+    scripts: [
+      {
+        props: { type: "application/ld+json" },
+        script: homeJsonLd(locale, seoCopy.description),
+      },
+    ],
   };
 };
 

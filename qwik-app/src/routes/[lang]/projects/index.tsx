@@ -1,1 +1,1 @@
-export { default, useProjects } from '../../projects/index';
+export { default, head, useProjects } from '../../projects/index';

@@ -1,7 +1,7 @@
 import { getProjectDirections } from '~/lib/projectDirections';
 import { translateLegacyProject } from '~/lib/projectTranslations';
 import { component$ } from '@builder.io/qwik';
-import { routeLoader$, useLocation } from '@builder.io/qwik-city';
+import { routeLoader$, useLocation, type DocumentHead } from '@builder.io/qwik-city';
 import { sanity, localizedString, localizedText } from '~/lib/sanity';
 import { urlFor } from '~/lib/imageUrl';
 import Blog from '~/components/blog/blog-section';
@@ -32,6 +32,28 @@ export const useProjects = routeLoader$(async (ctx) => {
     return [];
   }
 });
+
+export const head: DocumentHead = ({ url }) => {
+  const copy = {
+    ru: {
+      title: 'Проекты: сайты, лендинги и веб-приложения | godevca',
+      description: 'Портфолио Владлены Кравченко: сайты, лендинги и веб-приложения. В кейсах описаны задача, дизайн и разработка.',
+    },
+    ro: {
+      title: 'Proiecte: site-uri, landing page-uri și aplicații web | godevca',
+      description: 'Portofoliul Vladlenei Cravcenco: site-uri, landing page-uri și aplicații web, cu sarcina, designul și dezvoltarea fiecărui proiect.',
+    },
+    en: {
+      title: 'Projects: websites, landing pages and web apps | godevca',
+      description: 'Portfolio of Vladlena Cravcenco: websites, landing pages and web apps, with the brief, design and development behind each project.',
+    },
+  }[getLocaleFromPathname(url.pathname)];
+
+  return {
+    title: copy.title,
+    meta: [{ name: 'description', content: copy.description }],
+  };
+};
 
 export default component$(() => {
   const items = useProjects().value as any[];

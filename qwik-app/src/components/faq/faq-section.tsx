@@ -78,7 +78,8 @@ export default component$(() => {
                 <span>{item.question}</span>
                 <span class="faq__icon">{openIndex.value === index ? '▲' : '▼'}</span>
               </div>
-              {openIndex.value === index && <div class="faq__answer">{item.answer}</div>}
+              {/* Always in the HTML so search engines can read it */}
+              <div class="faq__answer" hidden={openIndex.value !== index}>{item.answer}</div>
             </li>
           ))}
         </ul>

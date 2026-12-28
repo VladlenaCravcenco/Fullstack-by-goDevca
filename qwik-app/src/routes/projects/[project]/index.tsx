@@ -320,6 +320,16 @@ export const head: DocumentHead = ({ resolveValue, url }) => {
   const p: any = resolveValue(useProject);
   return {
     title: p?.title ? `${p.title} | godevca` : uiCopy[getLocaleFromPathname(url.pathname)].project,
-    meta: [{ name: 'description', content: p?.hero?.intro ?? '' }],
+    meta: [
+      { name: 'description', content: p?.hero?.intro ?? '' },
+      ...(p?.mockupBlock?.mockup?.asset?._ref
+        ? [
+            {
+              property: 'og:image',
+              content: urlFor(p.mockupBlock.mockup).width(1200).height(630).fit('crop').format('jpg').url(),
+            },
+          ]
+        : []),
+    ],
   };
 };

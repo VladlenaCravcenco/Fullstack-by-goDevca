@@ -166,10 +166,10 @@ export default component$(() => {
             </a>
 
             <div class="m__social">
-              <a class="m__soc" href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <a class="m__soc" href="https://www.linkedin.com/in/vladlena-cravcenco/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
                 in
               </a>
-              <a class="m__soc" href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
+              <a class="m__soc" href="https://instagram.com/godevca" target="_blank" rel="noreferrer" aria-label="Instagram">
                 ⌁
               </a>
             </div>

@@ -11,6 +11,9 @@ export default extendConfig(baseConfig, () => {
       },
       outDir: ".vercel/output/functions/_qwik-city.func",
     },
-    plugins: [vercelEdgeAdapter()],
+    plugins: [
+      // The adapter would write an empty static sitemap.xml that hides src/routes/sitemap.xml.
+      vercelEdgeAdapter({ ssg: { include: [], sitemapOutFile: null } }),
+    ],
   };
 });

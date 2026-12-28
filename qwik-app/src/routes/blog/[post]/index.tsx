@@ -196,6 +196,14 @@ export const head: DocumentHead = ({ resolveValue, url }) => {
         property: "article:published_time",
         content: post.publishedAt,
       },
+      ...((post.cover as any)?.asset?._ref
+        ? [
+            {
+              property: "og:image",
+              content: urlFor(post.cover as any).width(1200).height(630).fit("crop").format("jpg").url(),
+            },
+          ]
+        : []),
       ...(keywords
         ? [
             {
